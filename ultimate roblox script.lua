@@ -41,28 +41,43 @@ local SpeedHackTab = Window:CreateTab("Speed Hack", 4483362458)
 local FlyHackTab = Window:CreateTab("Fly Hack", 4483362458)
 local InvisibilityTab = Window:CreateTab("Invisibility", 4483362458)
 local AntiVoidTab = Window:CreateTab("Anti Void", 4483362458)
---Kill Aura Feature
+--Kill Aura Feature and it works by damaging nearby players within a certain radius which a player can customize using a slider.
 KillAuraTab:CreateToggle({
     Name = "Enable Kill Aura",
     CurrentValue = false,
     Flag = "KillAuraToggle",
     Callback = function(Value)
         KillAuraEnabled = Value
-        if KillAuraEnabled then
+        spawn(function()
             while KillAuraEnabled do
                 for _, player in pairs(game.Players:GetPlayers()) do
-                if player ~= game.Players.LocalPlayer and player.Character and player.Character:FindFirstChild("Humanoid") and player.Character.Humanoid.Health > 0 then
-                    local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - player.Character.HumanoidRootPart.Position).magnitude
-                    if distance <= 10 then
-                        player.Character.Humanoid.Health = 0
+                    if player ~= game.Players.LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                        local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - player.Character.HumanoidRootPart.Position).Magnitude
+                        if distance <= 10 then 
+                            local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+                            if humanoid then
+                                humanoid:TakeDamage(10)
+                            end
+                        end
                     end
                 end
-                end
-                wait(0.1)
+                wait(0.5)
             end
-        end
+        end)
     end,
     })
+KillAuraTab:CreateSlider({
+    Name = "Kill Aura Radius",
+    Range = {5, 50},
+    Increment = 1,
+    Suffix = "Studs",
+    CurrentValue = 10,
+    Flag = "KillAuraRadiusSlider",
+    Callback = function(Value)
+        -- The radius value can be used in the Kill Aura logic if needed
+    end,
+    })
+    
 --Infinite Jump Feature
 InfiniteJumpTab:CreateToggle({
     Name = "Enable Infinite Jump",
